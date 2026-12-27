@@ -1,43 +1,425 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#0c1425" />
-  <meta name="description" content="Meu diário contínuo de treinos Classic Physique, com registro de cargas e evolução offline." />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Classic 8" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./styles.css" />
-  <title>Classic 8 Contínuo | Diário de treino</title>
-  <script src="./config.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script src="./app.js" defer></script>
-  <script src="./cloud.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Clássico 12 — Andrigo</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--card2:#1f232c;--tx:#e9ecf1;--mut:#8b93a3;--ac:#d4a24c;--ok:#4caf7d;--warn:#e0a03a;--bad:#e05555;--ln:#2a2f3a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(180deg,#151821,#0f1115)}
+header h1{margin:0;font-size:19px;letter-spacing:.3px}
+header h1 span{color:var(--ac)}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.bar{height:6px;background:var(--ln);border-radius:4px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+main{padding:12px 14px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:16px}
+.card h3{margin:12px 0 6px;font-size:14px;color:var(--ac)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--ln);color:var(--mut);margin:2px 4px 2px 0}
+.pill.ac{color:#111;background:var(--ac);border-color:var(--ac);font-weight:600}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#12151b;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{flex:1;min-width:0;background:none;border:0;color:var(--mut);padding:10px 0 8px;font-size:11px}
+nav button b{display:block;font-size:19px;margin-bottom:2px}
+nav button.on{color:var(--ac)}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.days button{flex:0 0 auto;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:8px 12px;font-size:13px}
+.days button.on{background:var(--ac);color:#111;border-color:var(--ac);font-weight:600}
+.ex{border-top:1px solid var(--ln);padding:10px 0}
+.ex:first-of-type{border-top:0}
+.exh{display:flex;gap:10px;align-items:flex-start}
+.exh input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);margin-top:1px;flex:0 0 auto}
+.exn{font-weight:600}
+.rx{color:var(--ac);font-size:13px}
+.note{color:var(--mut);font-size:12.5px}
+.log{display:flex;gap:8px;margin-top:6px;align-items:center}
+.log input{flex:1;min-width:0}
+input,select,textarea{background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:9px;padding:8px 10px;font-size:15px;font-family:inherit}
+textarea{width:100%;min-height:70px}
+.btn{background:var(--ac);color:#111;border:0;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px}
+.btn.gh{background:var(--card2);color:var(--tx);border:1px solid var(--ln)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left}
+th{color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tot td{font-weight:700;color:var(--ac);border-bottom:0}
+.meal{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--ln)}
+.meal:first-child{border-top:0}
+.meal input{width:22px;height:22px;accent-color:var(--ok);flex:0 0 auto}
+.water{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.water span{width:30px;height:38px;border:2px solid var(--ln);border-radius:6px 6px 9px 9px;position:relative;overflow:hidden}
+.water span.f::after{content:"";position:absolute;inset:30% 0 0;background:#3d8bd4}
+.alert{border-left:4px solid var(--bad)}
+.warnc{border-left:4px solid var(--warn)}
+.okc{border-left:4px solid var(--ok)}
+ul{margin:6px 0;padding-left:20px}
+li{margin:3px 0}
+.hide{display:none}
+svg text{fill:var(--mut);font-size:10px}
+.muted{color:var(--mut)}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#inicio" aria-label="Classic 8, início">
-        <span class="logo-mark">C<span>8</span></span>
-        <span class="brand-copy"><b>CLASSIC 8</b><small>MEU DIÁRIO DE EVOLUÇÃO</small></span>
-      </a>
-      <span class="offline-pill" id="connection"><span class="pulse-dot"></span><span>Local</span></span>
-    </header>
+<header>
+  <h1>Clássico <span>12</span> · Andrigo</h1>
+  <div class="sub" id="hdr"></div>
+  <div class="bar"><i id="prog"></i></div>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
 
-    <main id="app" aria-live="polite"></main>
+<script>
+/* ============ DADOS ============ */
+const KEY='classico12_v1';
+const S=Object.assign({start:'2026-12-21',rec:{},steps:{},meds:[],logs:{},checks:{},water:{},weights:[{d:'2026-12-21',kg:127.5,c:null}],bp:[],labs:{},notes:''},JSON.parse(localStorage.getItem(KEY)||'{}'));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 
-    <nav class="bottom-nav" aria-label="Navegação principal">
-      <button data-tab="inicio" class="nav-item active" aria-label="Início"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Início</span></button>
-      <button data-tab="treinos" class="nav-item" aria-label="Treinos"><svg viewBox="0 0 24 24"><path d="M6 9v6M3 8v8M18 9v6M21 8v8M6 12h12"/></svg><span>Treinos</span></button>
-      <button data-tab="evolucao" class="nav-item" aria-label="Evolução"><svg viewBox="0 0 24 24"><path d="M3 19h18M5 15l5-5 4 3 5-8"/></svg><span>Evolução</span></button>
-      <button data-tab="dados" class="nav-item" aria-label="Dados e backup"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span>Dados</span></button>
-    </nav>
-  </div>
-  <div class="toast" role="status" id="toast"></div>
-  <input id="import-file" type="file" accept="application/json,.json" hidden />
+const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+// C = composto, I = isolador, X = prescrição fixa
+const PLANO=[
+ {n:'Costas (largura) + deltoide posterior',cardio:true,ex:[
+  ['Puxada frontal pegada aberta','C',4,'PRIORIDADE. Puxe com os cotovelos para o quadril, peito alto. Sem balanço.'],
+  ['Puxada unilateral no cabo (ajoelhado)','C',3,'Alongue tudo em cima — é o que abre o dorsal.'],
+  ['Pullover no cabo (corda)','I',3,'Braços quase estendidos. Isola o dorsal.'],
+  ['Remada alta na máquina (cotovelos abertos)','C',3,'Parte alta das costas e posterior.'],
+  ['Crucifixo inverso na máquina','I',3,'Deltoide posterior — dá profundidade ao ombro.'],
+  ['Face pull','I',2,'']]},
+ {n:'Ombros (lateral) + tríceps',cardio:true,ex:[
+  ['Desenvolvimento com halteres sentado','C',3,'Até a altura das orelhas.'],
+  ['Elevação lateral com halteres','I',4,'PRIORIDADE. Leve, controlado, cotovelo um pouco acima do punho.'],
+  ['Elevação lateral unilateral no cabo','I',3,'Cabo atrás do corpo, tensão no início do movimento.'],
+  ['Crucifixo inverso com halteres (apoiado no banco)','I',3,''],
+  ['Tríceps na corda (polia alta)','I',3,''],
+  ['Tríceps francês no cabo (overhead)','I',3,'Cabeça longa — volume do braço de lado.']]},
+ {n:'Pernas A — Quadríceps (protegendo o joelho E)',cardio:false,ex:[
+  ['Aquecimento: bike 8 min + 2 séries leves de extensora','X',0,'Obrigatório. Joelho quente antes de carga.'],
+  ['Leg press 45° pés médios','C',4,'Desça só até a lombar não sair do banco. Sem travar o joelho.'],
+  ['Hack machine ou Smith com pés à frente','C',3,'Tempo 3 s na descida. Pare antes de dor articular.'],
+  ['Cadeira extensora (amplitude 90°→30°)','I',3,'Sem trava final com carga alta. Pausa de 1 s contraído.'],
+  ['Adutora','I',3,'Parte interna da coxa — completa a linha da perna no Clássico.'],
+  ['Mesa flexora','I',3,''],
+  ['Panturrilha em pé','I',4,'Pausa 1 s embaixo.'],
+  ['Abdominal na polia (crunch ajoelhado)','I',3,'Sem carga exagerada — não engrossar a cintura.'],
+  ['Vácuo abdominal','X',0,'5 × 20 s.']]},
+ {n:'Costas (espessura) + peito (manutenção) + bíceps',cardio:true,ex:[
+  ['Remada cavalinho com apoio no peito (T-bar)','C',4,'Peito apoiado = lombar protegida.'],
+  ['Remada baixa no triângulo','C',3,'Estique em cima, aperte embaixo.'],
+  ['Supino inclinado com halteres (30°)','C',3,'Peito superior já é ponto forte: só manter.'],
+  ['Crucifixo no cabo (polia média)','I',2,''],
+  ['Elevação lateral na máquina ou halter','I',3,'3ª frequência de deltoide lateral.'],
+  ['Rosca inclinada com halteres','I',3,'Cabeça longa — pico do bíceps.'],
+  ['Rosca martelo','I',3,'Braquial — braço mais grosso visto de frente.']]},
+ {n:'Dorsal + ombros + braços (2ª frequência)',cardio:true,ex:[
+  ['Puxada pegada neutra (triângulo)','C',3,'3º estímulo de dorsal na semana.'],
+  ['Elevação lateral no cabo (drop set na última)','I',4,''],
+  ['Crucifixo inverso no cabo (cruzado)','I',3,''],
+  ['Rosca Scott na máquina','I',3,''],
+  ['Tríceps testa com barra W','I',3,''],
+  ['Tríceps barra reta na polia','I',2,''],
+  ['Rosca concentrada','I',2,'Lento, foco no pico.']]},
+ {n:'Pernas B — Posterior, glúteo, panturrilha',cardio:false,ex:[
+  ['Aquecimento: bike 8 min + mobilidade de quadril','X',0,''],
+  ['Stiff com halteres ou barra (RDL)','C',3,'Joelho levemente flexionado e fixo. Coluna neutra.'],
+  ['Cadeira flexora','I',3,''],
+  ['Elevação de quadril (hip thrust)','C',3,''],
+  ['Leg press 45° pés altos e afastados','C',3,'Ênfase em glúteo/posterior, menos carga no joelho.'],
+  ['Panturrilha sentado','I',4,''],
+  ['Elevação de pernas na barra ou banco','I',3,'Abdômen inferior.'],
+  ['Vácuo abdominal','X',0,'5 × 20 s.']]},
+ {n:'Recuperação ativa + poses',cardio:false,rest:true,ex:[
+  ['Caminhada leve ou bike (zona 2)','X',0,'50–60 min. Sem corrida.'],
+  ['Mobilidade: quadril, torácica, tornozelo','X',0,'15 min.'],
+  ['Prática de poses do Clássico','X',0,'10–15 min: duplo bíceps de frente, peito de lado, duplo bíceps de costas, abdômen e coxa, pose clássica. Segure 20 s cada, contraindo tudo.'],
+  ['Fotos de controle (a cada 2 semanas, domingo de manhã)','X',0,'Frente, lado e costas; mesma luz, mesma distância, celular sem cobrir o tronco (use timer).'],
+  ['Vácuo abdominal','X',0,'5 × 20 s.']]}
+];
+
+const AVAL={
+ bf:'~17–20% (estimativa visual, margem de erro grande)',
+ fortes:['Peito superior cheio e bem inserido','Abdômen superior aparecendo (4 gomos)','Deltoide frontal e trapézio com boa massa','Estrutura grande (1,92 m) e base atlética — bom potencial de moldura'],
+ fracos:['Cintura e abdômen inferior/flancos: é o que mais tira você do Clássico hoje','Dorsal pouco aberto — falta o “V” visto de costas','Deltoide lateral pouco destacado em relação ao tamanho do tronco','Braços pequenos para a moldura (de frente e de costas)','Lombar com gordura acumulada','Pernas: não dá para avaliar nas fotos; com 2 LCA provavelmente estão atrás — próxima foto de corpo inteiro'],
+ obs:'Mamilos/aréolas com aspecto levemente projetado. Com estradiol em 126 pg/mL, mostre ao Dr. Karkow: é o primeiro sinal de ginecomastia e é mais fácil resolver no começo.',
+ metas:[['Peso','~119–121 kg na semana 12 (−7 a −8 kg)'],['Cintura','−6 a −8 cm'],['Gordura','~12–14%'],['Ombro ÷ cintura','subir para ≥ 1,55 (Clássico de palco ≈ 1,6+)']],
+ prior:['1º Cintura: déficit + passos + cardio','2º Dorsal (largura): 3× por semana','3º Deltoide lateral e posterior: 3× por semana','4º Braços: 2× por semana','Peito: só manutenção (já é ponto forte)']
+};
+function fase(w){
+ if(w<=4)return{n:'Base',d:'Técnica e conexão. Pare com 2–3 repetições sobrando.',cardio:30};
+ if(w<=8)return{n:'Volume',d:'+1 série nos exercícios. Pare com 1–2 repetições sobrando.',cardio:35};
+ if(w===9)return{n:'Deload',d:'Metade das séries, −20% de carga. Recuperar articulações.',cardio:25};
+ return{n:'Intensificação',d:'Cargas mais altas nos compostos; rest-pause na última série dos isoladores.',cardio:40};
+}
+function rx(t,s,w){
+ if(t==='X')return'';
+ const f=fase(w).n;
+ if(t==='C'){
+  if(f==='Base')return`${s} × 8–10 · RIR 2–3 · descanso 2–3 min`;
+  if(f==='Volume')return`${s+1} × 8–10 · RIR 1–2 · descanso 2–3 min`;
+  if(f==='Deload')return`${Math.ceil(s/2)} × 8 · RIR 4 · −20% carga`;
+  return`${s} × 6–8 · RIR 1 · descanso 3 min`;
+ }
+ if(f==='Base')return`${s} × 12–15 · RIR 2 · descanso 60–90 s`;
+ if(f==='Volume')return`${s+1} × 10–15 · RIR 1 · descanso 60–90 s`;
+ if(f==='Deload')return`${Math.ceil(s/2)} × 12 · RIR 4`;
+ return`${s} × 10–12 · RIR 0–1 · rest-pause na última`;
+}
+
+/* alimentos: P C G kcal por 100 g (base TACO, aproximado) */
+const AL={ovo:['Ovo inteiro',13,1.1,9.5,143],clara:['Clara',11,.7,.2,52],pao:['Pão integral',9.4,49,3.7,253],banana:['Banana',1.3,26,.1,98],
+aveia:['Aveia em flocos',13.9,66.6,8.5,394],iogurte:['Iogurte natural desnatado',3.8,5.8,.3,41],whey:['Whey',75,8,6,385],arroz:['Arroz branco cozido',2.5,28.1,.2,128],
+feijao:['Feijão cozido',4.8,13.6,.5,76],frango:['Peito de frango grelhado',32,0,2.5,159],patinho:['Patinho moído cozido',35.9,0,7.3,219],batata:['Batata-doce cozida',.6,18.4,.1,77],
+azeite:['Azeite',0,0,100,884],amend:['Pasta de amendoim integral',27,20,50,590],leite:['Leite desnatado',3.4,4.9,.2,35],tapioca:['Goma de tapioca',0,54,0,240],
+mel:['Mel',.3,82,0,309],fruta:['Fruta (maçã/mamão/morango)',.4,14,.2,56],legumes:['Legumes/verduras',2,5,.3,27],tilapia:['Tilápia grelhada',26,0,2.7,128],abacate:['Abacate',1.2,6,8.4,96],cottage:['Queijo cottage',11,3.4,4.3,98]};
+
+const DIETA={
+ treino:{t:'Dia de treino (Seg–Sáb)',m:[
+  ['Café da manhã',[['ovo',150,'3 ovos'],['clara',100,'3 claras'],['pao',50,'2 fatias'],['banana',100,'1 média']]],
+  ['Lanche da manhã',[['iogurte',170,'1 pote'],['aveia',50],['fruta',150],['mel',15,'1 colher']]],
+  ['Almoço',[['arroz',250],['feijao',140,'1 concha'],['frango',120],['legumes',150,'salada à vontade'],['azeite',15,'1 colher de sopa']]],
+  ['Pré-treino (60–90 min antes)',[['tapioca',70],['frango',90,'desfiado'],['banana',100]]],
+  ['Pós-treino / jantar',[['arroz',200],['patinho',100],['legumes',150],['azeite',5]]],
+  ['Ceia',[['leite',300,'1 copo grande'],['aveia',30],['amend',30,'2 colheres']]]]},
+ descanso:{t:'Dia de descanso (Dom)',m:[
+  ['Café da manhã',[['ovo',150,'3 ovos'],['clara',100,'3 claras'],['pao',50,'2 fatias'],['abacate',80]]],
+  ['Lanche da manhã',[['iogurte',170],['aveia',40],['fruta',150]]],
+  ['Almoço',[['arroz',200],['feijao',140],['frango',120],['legumes',200],['azeite',10]]],
+  ['Lanche da tarde',[['pao',50],['cottage',100],['fruta',150]]],
+  ['Jantar',[['batata',250],['tilapia',170],['legumes',200],['azeite',10]]],
+  ['Ceia',[['leite',300],['amend',30]]]]}
+};
+const SUBS=[
+ ['Carboidrato — equivale a 100 g de arroz cozido','150 g batata-doce · 95 g macarrão cozido · 50 g goma de tapioca · 55 g pão integral · 40 g aveia'],
+ ['Proteína — equivale a 100 g de frango grelhado','90 g patinho · 125 g tilápia · 140 g atum em água · 6 claras + 1 ovo'],
+ ['Gordura — equivale a 10 g de azeite','17 g pasta de amendoim · 15 g castanhas · 110 g abacate']
+];
+
+/* ============ UTIL ============ */
+const $=s=>document.querySelector(s);
+const iso=d=>d.toISOString().slice(0,10);
+const hoje=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return iso(d)};
+function semana(){const a=new Date(S.start+'T00:00'),b=new Date(hoje()+'T00:00');return Math.min(12,Math.max(1,Math.floor((b-a)/864e5/7)+1))}
+const diaIdx=()=>(new Date().getDay()+6)%7;
+function macro(lista){let t=[0,0,0,0];lista.forEach(([k,g])=>{const a=AL[k];for(let i=0;i<4;i++)t[i]+=a[i+1]*g/100});return t}
+const r=x=>Math.round(x);
+let tab='hoje',dSel=diaIdx(),wSel=null,dietSel=null,recMode=false,recSel=null;
+
+/* ============ TELAS ============ */
+function header(){
+ const w=semana(),f=fase(w);
+ $('#hdr').textContent=`Semana ${w}/12 · ${f.n} · ${DIAS[diaIdx()]} ${hoje().split('-').reverse().slice(0,2).join('/')}`;
+ $('#prog').style.width=(w/12*100)+'%';
+}
+function nav(){
+ const it=[['hoje','◉','Hoje'],['fisico','◎','Físico'],['treino','▲','Treino'],['dieta','◆','Dieta'],['prog','↗','Progresso'],['saude','✚','Saúde']];
+ $('#nav').innerHTML=it.map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join('');
+}
+function go(k){tab=k;render();scrollTo(0,0)}
+
+function vHoje(){
+ const w=semana(),f=fase(w),di=diaIdx(),p=PLANO[di],tp=p.rest?'descanso':'treino',d=DIETA[tp],h=hoje();
+ S.checks[h]=S.checks[h]||{};const ck=S.checks[h];const wa=S.water[h]||0;
+ const tot=macro(d.m.flatMap(m=>m[1]));
+ return `
+ <div class="card"><h2>${DIAS[di]} — ${p.n}</h2>
+  <span class="pill ac">${f.n}</span><span class="pill">${p.ex.length} itens</span>${p.cardio?`<span class="pill">Cardio ${f.cardio} min</span>`:''}
+  <p class="note">${f.d}</p>
+  <div class="row"><button class="btn" onclick="recMode=false;dSel=${di};go('treino')">Abrir treino de hoje</button>
+  ${faltas().length>=2?`<button class="btn gh" onclick="recMode=true;recSel=null;go('treino')">↻ Recuperação</button>`:''}</div>
+  ${faltas().length>=2?`<div class="note" style="margin-top:6px">Sem registro: ${faltas().map(d=>DIAS[d]).join(', ')}. Sugestão: treino de recuperação.</div>`:''}</div>
+ <div class="card"><h2>Refeições · ${d.t}</h2>
+  <div class="note">${r(tot[3])} kcal · P ${r(tot[0])} g · C ${r(tot[1])} g · G ${r(tot[2])} g</div>
+  ${d.m.map((m,i)=>`<label class="meal"><input type="checkbox" ${ck['m'+i]?'checked':''} onchange="tg('${h}','m${i}',this.checked)"><div><b>${m[0]}</b><div class="note">${m[1].map(([k,g,x])=>`${AL[k][0]} ${g} g${x?` (${x})`:''}`).join(' · ')}</div></div></label>`).join('')}
+ </div>
+ <div class="card"><h2>Água — ${(wa*0.5).toFixed(1)} / 4,0 L</h2>
+  <div class="note">Toque para marcar garrafas de 500 ml. Distribua ao longo do dia.</div>
+  <div class="water">${Array.from({length:9},(_,i)=>`<span class="${i<wa?'f':''}" onclick="agua('${h}',${i+1})"></span>`).join('')}</div></div>
+ <div class="card"><h2>Passos — meta 9.000/dia</h2><div class="note">Fora do treino. É o que mais derrete cintura sem custar recuperação.</div>
+  <div class="row" style="margin-top:6px"><input type="number" placeholder="passos hoje" value="${S.steps[h]||''}" onchange="S.steps['${h}']=+this.value;save();render()"><span class="pill ${(S.steps[h]||0)>=9000?'ac':''}">${(S.steps[h]||0)>=9000?'✓ meta':'faltam '+Math.max(0,9000-(S.steps[h]||0))}</span></div></div>
+ <div class="card warnc"><h2>Lembretes fixos</h2><ul>
+  <li>Creatina pausada até sair a cistatina C (aba Saúde).</li>
+  <li>Peso: média de 3 pesagens/semana — o que importa é a tendência.</li>
+  <li>Cafeína total ≤ 400 mg/dia somando pré-treino + café.</li>
+  <li>Nada de anti-inflamatório (ibuprofeno, diclofenaco, nimesulida).</li>
+  <li>Sono: 7–8 h. Treino tarde = nada de estimulante depois das 17 h.</li></ul></div>`;
+}
+function tg(h,k,v){S.checks[h]=S.checks[h]||{};S.checks[h][k]=v;save()}
+function agua(h,n){S.water[h]=(S.water[h]===n?n-1:n);save();render()}
+
+/* ===== TREINO DE RECUPERAÇÃO ===== */
+const PERNA=new Set([2,5]);
+function feito(w,d){const l=(S.logs[w]||{})[d]||{};return Object.values(l).some(x=>x&&x.ok)}
+function faltas(){const w=semana(),h=diaIdx(),f=[];for(let d=0;d<h;d++){if(!PLANO[d].rest&&!feito(w,d))f.push(d)}return f}
+function grupo(n){n=n.toLowerCase();
+ const G=[['puxada','puxada'],['pullover','pullover'],['remada','remada'],['lateral','lateral'],['inverso','posterior'],['face pull','posterior'],['supino','peito'],['crucifixo no cabo','peito'],['crucifixo inclinado','peito'],['desenvolvimento','ombro'],['rosca','biceps'],['tríceps','triceps'],['leg press','legpress'],['hack','agach'],['extensora','extensora'],['flexora','flexora'],['stiff','stiff'],['hip thrust','gluteo'],['quadril','gluteo'],['adutora','adutora'],['abdutora','adutora'],['panturrilha','panturrilha'],['abdominal','abd'],['pernas','abd']];
+ for(const[k,g]of G)if(n.includes(k))return g;return n}
+const PRIO={puxada:10,lateral:10,remada:8,posterior:7,biceps:6,triceps:6,pullover:5,peito:4,ombro:4,legpress:9,stiff:8,agach:7,flexora:6,gluteo:5,extensora:5,panturrilha:4,adutora:3,abd:2};
+function montarRec(dias){
+ const temP=dias.some(d=>PERNA.has(d)),temS=dias.some(d=>!PERNA.has(d));
+ const pool=[];dias.forEach(d=>PLANO[d].ex.forEach(e=>{if(e[1]!=='X')pool.push({e,d,g:grupo(e[0]),p:PRIO[grupo(e[0])]||1,leg:PERNA.has(d)})}));
+ pool.sort((a,b)=>b.p-a.p||b.e[2]-a.e[2]||((a.e[1]==='C'?0:1)-(b.e[1]==='C'?0:1)));
+ const usados=new Set(),out=[];
+ const lim=temP&&temS?{leg:3,up:5}:{leg:7,up:8};
+ let nl=0,nu=0;
+ for(const x of pool){if(usados.has(x.g))continue;if(x.leg&&nl>=lim.leg)continue;if(!x.leg&&nu>=lim.up)continue;usados.add(x.g);out.push(x);x.leg?nl++:nu++}
+ out.sort((a,b)=>(b.leg-a.leg)||((a.e[1]==='C'?0:1)-(b.e[1]==='C'?0:1))||b.p-a.p);
+ const ex=out.map(x=>[x.e[0],x.e[1],x.p>=8?x.e[2]:Math.max(2,x.e[2]-1),x.e[3],DIAS[x.d]]);
+ if(temP)ex.unshift(['Aquecimento: bike 8 min + 2 séries leves de extensora','X',0,'Obrigatório antes de perna.','']);
+ return{ex,temP,temS};
+}
+function vRec(){
+ const w=semana(),f=fase(w),h=hoje();
+ if(!recSel){const f=faltas(),h=diaIdx(),r=[];for(let d=h-1;d>=0&&r.length<2;d--){if(PLANO[d].rest)continue;if(f.includes(d))r.unshift(d);else break}recSel=r}
+ const sel=recSel,R=sel.length?montarRec(sel):null,L=(S.rec[h]=S.rec[h]||{});
+ return `
+ <div class="row" style="margin-bottom:10px"><button class="btn gh" onclick="recMode=false;render()">← Voltar ao plano</button></div>
+ <div class="card"><h2>Treino de recuperação</h2>
+  <div class="note">Marque os dias que você perdeu. O app junta o essencial num treino só: prioridades (dorsal, deltoide lateral, perna principal) com séries completas, o resto com 1 série a menos.</div>
+  <div class="days" style="margin-top:8px">${DIAS.map((d,i)=>PLANO[i].rest?'':`<button class="${sel.includes(i)?'on':''}" onclick="recTg(${i})">${d}</button>`).join('')}</div>
+  ${faltas().length?`<div class="note">Detectado sem registro nesta semana: ${faltas().map(d=>DIAS[d]).join(', ')}</div>`:''}
+ </div>
+ ${!R?`<div class="card"><div class="note">Selecione pelo menos um dia.</div></div>`:`
+ <div class="card ${R.temP&&R.temS?'warnc':''}"><h2>Seu treino de hoje</h2><span class="pill ac">${f.n}</span><span class="pill">${R.ex.filter(e=>e[1]!=='X').length} exercícios</span><span class="pill">~${R.ex.length*9} min</span>
+  ${R.temP&&R.temS?`<p class="note">Você marcou pernas e superiores juntos. Pernas vêm primeiro, com menos volume. Se der, prefira fazer pernas em outro dia.</p>`:''}
+  ${sel.length>2?`<p class="note">Mais de 2 dias perdidos: não tente compensar tudo. Faça este treino e retome o plano normal amanhã.</p>`:''}
+  ${R.ex.map((e,i)=>{const x=L[i]||{};return`<div class="ex"><div class="exh"><input type="checkbox" ${x.ok?'checked':''} onchange="recSet(${i},'ok',this.checked)">
+   <div style="flex:1"><div class="exn">${e[0]}${e[4]?` <span class="pill">${e[4]}</span>`:''}</div>${e[1]!=='X'?`<div class="rx">${rx(e[1],e[2],w)}</div>`:''}${e[3]?`<div class="note">${e[3]}</div>`:''}
+   ${e[1]!=='X'?`<div class="log"><input placeholder="carga × reps" value="${(x.c||'').replace(/"/g,'&quot;')}" onchange="recSet(${i},'c',this.value)"></div>`:''}</div></div></div>`}).join('')}
+  ${R.temS?`<div class="ex"><div class="note">+ cardio ${Math.min(30,f.cardio)} min zona 2 no fim (bike, elíptico ou esteira inclinada).</div></div>`:''}
+ </div>
+ <div class="card"><h3>Regra das faltas</h3><ul class="note">
+  <li><b>1 dia:</b> não precisa disto. Siga a sequência de onde parou e empurre a semana.</li>
+  <li><b>2 dias ou mais:</b> use este treino uma vez e depois volte ao plano normal.</li>
+  <li>Nunca faça dois treinos completos no mesmo dia.</li></ul></div>`}`;
+}
+function recTg(i){recSel=recSel.includes(i)?recSel.filter(x=>x!==i):[...recSel,i].sort();S.rec[hoje()]={};save();render()}
+function recSet(i,k,v){const h=hoje();S.rec[h]=S.rec[h]||{};S.rec[h][i]=S.rec[h][i]||{};S.rec[h][i][k]=v;save()}
+
+function vTreino(){
+ if(recMode)return vRec();
+ const w=wSel||semana(),f=fase(w),p=PLANO[dSel];
+ const lg=(S.logs[w]=S.logs[w]||{}),dl=(lg[dSel]=lg[dSel]||{});
+ const prev=(S.logs[w-1]||{})[dSel]||{};
+ return `
+ <div class="row" style="margin-bottom:10px"><select onchange="wSel=+this.value;render()">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===w?'selected':''}>Semana ${i+1} · ${fase(i+1).n}</option>`).join('')}</select></div>
+ <div class="days">${DIAS.map((d,i)=>`<button class="${i===dSel?'on':''}" onclick="dSel=${i};render()">${d}</button>`).join('')}</div>
+ <button class="btn gh" style="width:100%;margin-bottom:12px" onclick="recMode=true;recSel=null;render()">↻ Treino de recuperação (faltei dias)</button>
+ <div class="card"><h2>${p.n}</h2><span class="pill ac">${f.n}</span>${p.cardio?`<span class="pill">+ cardio ${f.cardio} min zona 2</span>`:''}
+  <p class="note">${f.d}</p>
+  ${p.ex.map((e,i)=>{const L=dl[i]||{};return`<div class="ex"><div class="exh"><input type="checkbox" ${L.ok?'checked':''} onchange="lgSet(${w},${dSel},${i},'ok',this.checked)">
+   <div style="flex:1"><div class="exn">${e[0]}</div>${e[1]!=='X'?`<div class="rx">${rx(e[1],e[2],w)}</div>`:''}${e[3]?`<div class="note">${e[3]}</div>`:''}
+   ${e[1]!=='X'?`<div class="log"><input placeholder="carga × reps (ex: 30kg 10/9/8)" value="${(L.c||'').replace(/"/g,'&quot;')}" onchange="lgSet(${w},${dSel},${i},'c',this.value)"></div>
+   ${prev[i]&&prev[i].c?`<div class="note">Semana anterior: ${prev[i].c}</div>`:''}`:''}</div></div></div>`}).join('')}
+  ${p.cardio?`<div class="ex"><div class="exh"><input type="checkbox" ${(dl.cardio||{}).ok?'checked':''} onchange="lgSet(${w},${dSel},'cardio','ok',this.checked)"><div><div class="exn">Cardio ${f.cardio} min — bike, elíptico ou esteira inclinada</div><div class="note">Zona 2 (dá para conversar). Sem corrida e sem saltos: peso + joelho operado.</div></div></div></div>`:''}
+ </div>
+ <div class="card"><h3>Regra de progressão</h3><div class="note">Bateu o topo da faixa de repetições em todas as séries com a técnica limpa → suba 2–5% de carga na semana seguinte. Dor articular aguda (diferente de queimação muscular) = troque o exercício nesse dia.</div></div>`;
+}
+function lgSet(w,d,i,k,v){S.logs[w]=S.logs[w]||{};S.logs[w][d]=S.logs[w][d]||{};S.logs[w][d][i]=S.logs[w][d][i]||{};S.logs[w][d][i][k]=v;save()}
+
+function vDieta(){
+ const k=dietSel||(PLANO[diaIdx()].rest?'descanso':'treino'),d=DIETA[k];
+ const tot=macro(d.m.flatMap(m=>m[1]));
+ return `
+ <div class="days"><button class="${k==='treino'?'on':''}" onclick="dietSel='treino';render()">Dia de treino</button><button class="${k==='descanso'?'on':''}" onclick="dietSel='descanso';render()">Descanso</button></div>
+ <div class="card"><h2>${d.t}</h2>
+  <span class="pill ac">${r(tot[3])} kcal</span><span class="pill">P ${r(tot[0])} g</span><span class="pill">C ${r(tot[1])} g</span><span class="pill">G ${r(tot[2])} g</span>
+  ${d.m.map(m=>{const t=macro(m[1]);return`<h3>${m[0]}</h3><table>${m[1].map(([a,g,x])=>`<tr><td>${AL[a][0]}${x?` <span class="muted">(${x})</span>`:''}</td><td class="n">${g} g</td></tr>`).join('')}
+   <tr class="tot"><td>${r(t[3])} kcal</td><td class="n">P${r(t[0])} C${r(t[1])} G${r(t[2])}</td></tr></table>`}).join('')}
+ </div>
+ <div class="card"><h2>Substituições</h2>${SUBS.map(s=>`<h3>${s[0]}</h3><div class="note">${s[1]}</div>`).join('')}</div>
+ <div class="card warnc"><h2>Regras da dieta</h2><ul>
+  <li><b>Proteína ~1,6 g/kg</b> de propósito: sua filtração renal está baixa. Ajuste só depois que o nefrologista ver a cistatina C.</li>
+  <li>Sal: no máximo 1 colher de chá rasa/dia somando tudo (≈5 g). Evite embutidos, temperos prontos e salgadinhos.</li>
+  <li>Pese tudo cozido nas primeiras 2 semanas. Depois o olho calibra.</li>
+  <li>1 refeição livre por semana (não um dia livre), de preferência no sábado após Pernas B.</li>
+  <li>Álcool: zero nas 12 semanas, ou no máximo na refeição livre.</li></ul></div>
+ <div class="card"><h2>Ajuste semanal</h2><div class="note">Pese-se 3× por semana em jejum, após urinar, e use a média (aba Progresso). Meta: perder 0,4–0,9 kg/semana mantendo carga no treino. O app sugere o ajuste automaticamente.</div></div>`;
+}
+
+function vProg(){
+ const W=S.weights.slice().sort((a,b)=>a.d<b.d?-1:1);
+ let sug='Registre pelo menos 3 semanas para receber sugestão.',cls='';
+ if(W.length>=3){
+  const a=W[W.length-3],b=W[W.length-1],dias=(new Date(b.d)-new Date(a.d))/864e5||1,taxa=(a.kg-b.kg)/dias*7;
+  if(taxa<0.3){sug=`Perdendo ${taxa.toFixed(2)} kg/sem → reduza 40 g de carbo nos dias de treino (≈ −150 kcal). Ex.: tire 140 g de arroz do jantar.`;cls='warnc'}
+  else if(taxa>1){sug=`Perdendo ${taxa.toFixed(2)} kg/sem → rápido demais. Adicione 40 g de carbo nos dias de treino.`;cls='warnc'}
+  else{sug=`Perdendo ${taxa.toFixed(2)} kg/sem → no alvo. Mantenha.`;cls='okc'}
+ }
+ let svg='';
+ if(W.length>=2){
+  const ks=W.map(x=>x.kg),mn=Math.min(...ks)-1,mx=Math.max(...ks)+1,Wd=320,H=140;
+  const pts=W.map((x,i)=>`${20+i*(Wd-30)/(W.length-1)},${10+(mx-x.kg)/(mx-mn)*(H-30)}`).join(' ');
+  svg=`<svg viewBox="0 0 ${Wd} ${H}" width="100%"><polyline points="${pts}" fill="none" stroke="#d4a24c" stroke-width="2.5"/>${W.map((x,i)=>`<circle cx="${20+i*(Wd-30)/(W.length-1)}" cy="${10+(mx-x.kg)/(mx-mn)*(H-30)}" r="3" fill="#d4a24c"/>`).join('')}<text x="2" y="14">${mx.toFixed(0)}</text><text x="2" y="${H-18}">${mn.toFixed(0)}</text></svg>`;
+ }
+ return `
+ <div class="card"><h2>Registro semanal</h2>
+  <div class="row"><input type="date" id="pd" value="${hoje()}"><input id="pk" type="number" step="0.1" placeholder="peso médio kg"><input id="pc" type="number" step="0.5" placeholder="cintura cm"></div>
+  <div class="note" style="margin:6px 0">Cintura: na altura do umbigo, relaxado, sempre igual.</div>
+  <button class="btn" onclick="addW()">Salvar</button></div>
+ <div class="card ${cls}"><h2>Sugestão de ajuste</h2><div>${sug}</div></div>
+ <div class="card"><h2>Peso</h2>${svg||'<div class="note">O gráfico aparece com 2 registros.</div>'}
+  <table><tr><th>Data</th><th class="n">kg</th><th class="n">cintura</th><th></th></tr>${W.slice().reverse().map(x=>`<tr><td>${x.d.split('-').reverse().join('/')}</td><td class="n">${x.kg}</td><td class="n">${x.c||'—'}</td><td class="n"><span onclick="delW('${x.d}')" class="muted">✕</span></td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Meta do Clássico</h2><div class="note">O que define a categoria é proporção: ombro largo, cintura fina, pernas em equilíbrio. Acompanhe a relação <b>ombro ÷ cintura</b> (alvo ≥ 1,6) mais do que o número da balança. Confira na sua federação o peso máximo para 1,92 m — ele limita até onde você pode crescer.</div></div>
+ <div class="card"><h2>Backup</h2><div class="note">Os dados ficam só neste aparelho/navegador. Exporte de vez em quando.</div>
+  <div class="row" style="margin-top:8px"><button class="btn gh" onclick="exp()">Exportar</button><label class="btn gh" style="text-align:center">Importar<input type="file" accept=".json" class="hide" onchange="imp(this)"></label></div>
+  <div class="row" style="margin-top:8px"><span class="note">Início do plano</span><input type="date" value="${S.start}" onchange="S.start=this.value;save();render()"></div></div>`;
+}
+function addW(){const d=$('#pd').value,kg=parseFloat($('#pk').value),c=parseFloat($('#pc').value);if(!d||!kg)return alert('Informe data e peso');S.weights=S.weights.filter(x=>x.d!==d);S.weights.push({d,kg,c:c||null});save();render()}
+function delW(d){if(confirm('Apagar registro?')){S.weights=S.weights.filter(x=>x.d!==d);save();render()}}
+function exp(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='classico12-backup-'+hoje()+'.json';a.click()}
+function imp(i){const f=i.files[0];if(!f)return;f.text().then(t=>{try{Object.assign(S,JSON.parse(t));save();render();alert('Importado')}catch(e){alert('Arquivo inválido')}})}
+
+function vFisico(){
+ const M=S.meds.slice().sort((a,b)=>a.d<b.d?1:-1);
+ return `
+ <div class="card"><h2>Avaliação — 21/12/2026</h2>
+  <span class="pill ac">127,5 kg · 1,92 m</span><span class="pill">Gordura ${AVAL.bf}</span>
+  <h3>Pontos fortes</h3><ul>${AVAL.fortes.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <h3>Pontos a desenvolver</h3><ul>${AVAL.fracos.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="card warnc"><h2>Atenção</h2><div class="note">${AVAL.obs}</div></div>
+ <div class="card"><h2>Prioridades do bloco</h2><ol>${AVAL.prior.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+ <div class="card"><h2>Metas em 12 semanas</h2><table>${AVAL.metas.map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Medidas (a cada 2 semanas)</h2>
+  <div class="note">Fita métrica, de manhã, relaxado. Ombro: volta maior passando pelos deltoides. Cintura: altura do umbigo. Braço: contraído. Coxa: maior volta.</div>
+  <div class="row" style="margin-top:6px"><input id="mo" type="number" step="0.5" placeholder="ombro"><input id="mc" type="number" step="0.5" placeholder="cintura"></div>
+  <div class="row" style="margin-top:6px"><input id="mb" type="number" step="0.5" placeholder="braço"><input id="mx" type="number" step="0.5" placeholder="coxa"><button class="btn" onclick="addM()">Salvar</button></div>
+  <table style="margin-top:8px"><tr><th>Data</th><th class="n">Ombro</th><th class="n">Cint.</th><th class="n">O÷C</th><th class="n">Braço</th><th class="n">Coxa</th></tr>
+  ${M.map(x=>`<tr><td>${x.d.split('-').reverse().slice(0,2).join('/')}</td><td class="n">${x.o||'—'}</td><td class="n">${x.c||'—'}</td><td class="n" style="color:var(--ac)">${x.o&&x.c?(x.o/x.c).toFixed(2):'—'}</td><td class="n">${x.b||'—'}</td><td class="n">${x.x||'—'}</td></tr>`).join('')}</table></div>`;
+}
+function addM(){const g=i=>parseFloat($(i).value)||null;const m={d:hoje(),o:g('#mo'),c:g('#mc'),b:g('#mb'),x:g('#mx')};if(!m.o&&!m.c)return alert('Informe ao menos ombro ou cintura');S.meds=S.meds.filter(x=>x.d!==m.d);S.meds.push(m);save();render()}
+
+const LABS=[
+ ['s1','Semana 1','Creatinina + cistatina C, urina tipo 1, albumina/creatinina na urina, hemograma (creatina pausada e 48 h sem treino de perna)'],
+ ['s1b','Semana 1','Levar resultados ao nefrologista e ao Dr. Karkow'],
+ ['s6','Semana 6','Hemograma, função renal, perfil lipídico, TGO/TGP, pressão arterial'],
+ ['s12','Semana 12','Painel completo + ECG/ecocardiograma se ainda não fez']
+];
+function vSaude(){
+ const B=S.bp.slice().sort((a,b)=>a.d<b.d?1:-1);
+ return `
+ <div class="card alert"><h2>Vá ao pronto-socorro se tiver</h2><ul>
+  <li>Dor ou aperto no peito, falta de ar</li><li>Panturrilha inchada, quente e dolorida</li>
+  <li>Dor de cabeça súbita e forte, visão alterada, fraqueza de um lado do corpo</li>
+  <li>Urina escura/espumosa ou volume caindo muito</li></ul></div>
+ <div class="card"><h2>Exames do plano</h2>${LABS.map(([k,s,t])=>`<label class="meal"><input type="checkbox" ${S.labs[k]?'checked':''} onchange="S.labs['${k}']=this.checked;save()"><div><b>${s}</b><div class="note">${t}</div></div></label>`).join('')}</div>
+ <div class="card"><h2>Pressão arterial</h2><div class="note">Meça 2×/semana em repouso, sentado, antes do treino. Alvo &lt; 130/80.</div>
+  <div class="row" style="margin-top:6px"><input id="bs" type="number" placeholder="sist."><input id="bd" type="number" placeholder="diast."><input id="bf" type="number" placeholder="FC"><button class="btn" onclick="addBP()">+</button></div>
+  <table style="margin-top:8px">${B.slice(0,10).map(x=>`<tr><td>${x.d.split('-').reverse().join('/')}</td><td class="n" style="color:${x.s>=140||x.di>=90?'var(--bad)':x.s>=130||x.di>=80?'var(--warn)':'var(--ok)'}">${x.s}/${x.di}</td><td class="n">${x.f||''} bpm</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Joelho esquerdo</h2><ul class="note">
+  <li>Sem saltos, sem mudanças bruscas de direção, sem corrida nestas 12 semanas.</li>
+  <li>Aquecimento de bike antes de qualquer treino de perna.</li>
+  <li>Inchaço no dia seguinte = reduzir carga e amplitude na próxima sessão.</li></ul></div>
+ <div class="card"><h2>Anotações</h2><textarea onchange="S.notes=this.value;save()" placeholder="Sintomas, ajustes do médico...">${S.notes||''}</textarea></div>`;
+}
+function addBP(){const s=+$('#bs').value,di=+$('#bd').value,f=+$('#bf').value;if(!s||!di)return;S.bp.push({d:hoje(),s,di,f});save();render()}
+
+function render(){header();nav();$('#app').innerHTML={hoje:vHoje,fisico:vFisico,treino:vTreino,dieta:vDieta,prog:vProg,saude:vSaude}[tab]()}
+render();
+</script>
 </body>
 </html>
